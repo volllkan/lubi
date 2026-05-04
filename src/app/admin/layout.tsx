@@ -7,15 +7,27 @@ import { signout } from "@/app/actions/auth";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  
+  console.log("[AdminLayout] Giriş yapan kullanıcı ID:", user?.id);
 
-  const { data: profile } = await supabase
+  if (!user) {
+    console.log("[AdminLayout] Kullanıcı bulunamadı, login'e yönlendiriliyor.");
+    redirect("/login");
+  }
+
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("role, full_name")
     .eq("id", user.id)
     .single();
 
-  if (profile?.role !== "admin") redirect("/dashboard");
+  console.log("[AdminLayout] Veritabanından gelen profil:", profile);
+  console.log("[AdminLayout] Varsa Hata:", error);
+
+  if (profile?.role !== "admin") {
+    console.log("[AdminLayout] Rol admin değil (", profile?.role, "), yönlendiriliyor.");
+    redirect("/dashboard");
+  }
 
   return (
     <div className="min-h-screen bg-background flex">
